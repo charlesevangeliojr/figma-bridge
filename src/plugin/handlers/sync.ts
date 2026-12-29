@@ -224,7 +224,8 @@ async function fill(component: ComponentNode, owner: SyncComponent, variant: Syn
   for (;;) {
     const [outer] = layers;
     const inner = outer?.children?.length === 1 ? outer.children[0] : undefined;
-    if (layers.length !== 1 || outer.type !== "FRAME" || inner?.type !== "FRAME" || isLayoutRoot(layers, variant)) break;
+    if (layers.length !== 1 || outer.type !== "FRAME" || inner?.type !== "FRAME" || isLayoutRoot(layers, variant))
+      break;
     const x = (Number(outer.x) || 0) + (Number(inner.x) || 0);
     const y = (Number(outer.y) || 0) + (Number(inner.y) || 0);
     const near = (a: unknown, b: number) => Math.abs((Number(a) || 0) - b) <= 1;

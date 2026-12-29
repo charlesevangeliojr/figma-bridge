@@ -329,8 +329,7 @@ async function exportComponent(
       if (variant) {
         component.variants.push(variant);
         if (main.kind === "layers" && main.dialog) dialogs.add(variant);
-      }
-      else report.skipped.push({ id: target.storyId, reason: "rendered nothing" });
+      } else report.skipped.push({ id: target.storyId, reason: "rendered nothing" });
     } catch (err) {
       report.errors.push({ id: target.storyId, reason: (err as Error).message.split("\n")[0] });
     }
