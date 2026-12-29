@@ -29,6 +29,8 @@
     "build": "node build.mjs",
     "dev": "node build.mjs --watch",
     "start": "node dist/server.js",
+    "setup": "node dist/server.js setup",
+    "doctor": "node dist/server.js doctor",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.plugin.json && tsc --noEmit -p tsconfig.export.json",
     "export": "node build.mjs && node dist/export.js",

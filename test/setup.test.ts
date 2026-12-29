@@ -72,11 +72,16 @@ describe("paths", () => {
     );
     expect(file(linux, "vscode")).toBe(join("/home/u", ".config", "Code", "User", "mcp.json"));
     expect(file(mac, "cursor")).toBe(join("/Users/u", ".cursor", "mcp.json"));
+    expect(file(win, "antigravity")).toBe(join("C:\\Users\\u", ".gemini", "config", "mcp_config.json"));
+    expect(file(linux, "antigravity")).toBe(join("/home/u", ".gemini", "config", "mcp_config.json"));
   });
 
   it("uses the servers key and a stdio type for VS Code", () => {
     const vscode = jsonClients(linux).find((c) => c.id === "vscode")!;
     expect(vscode.key).toBe("servers");
     expect(vscode.entry).toMatchObject({ type: "stdio", command: "npx" });
+    const antigravity = jsonClients(linux).find((c) => c.id === "antigravity")!;
+    expect(antigravity.key).toBe("mcpServers");
+    expect(antigravity.entry).toMatchObject({ command: "npx" });
   });
 });

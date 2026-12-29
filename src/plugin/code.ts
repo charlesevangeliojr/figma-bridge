@@ -112,8 +112,8 @@ async function handle(frame: RequestFrame): Promise<ResponseFrame> {
 
 // The plugin must keep running for the AI to reach the file. Without a window Figma pins a "Running … Cancel" bar,
 // so it keeps a one-line strip instead; clicking it unfolds the details, and pairing or a lost server unfolds it.
-const FULL = { width: 300, height: 300 };
-const STRIP = { width: 280, height: 40 };
+const FULL = { width: 320, height: 390 };
+const STRIP = { width: 300, height: 42 };
 let compact = true;
 
 function setCompact(next: boolean) {

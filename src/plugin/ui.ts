@@ -24,6 +24,9 @@ const $ = (id: string) => document.getElementById(id) as HTMLElement;
 let token = "";
 let fileName = "";
 let editorType = "figma";
+let pairingCode = "";
+let currentState: State = "connecting";
+let isCompact = true;
 let socket: WebSocket | undefined;
 let reconnectTimer: number | undefined;
 
@@ -31,13 +34,36 @@ function toCode(message: UiToCode) {
   parent.postMessage({ pluginMessage: message }, "*");
 }
 
+function updateHeaderRight() {
+  if (currentState === "connected") {
+    $("header-right").textContent = isCompact ? "Details" : "Fold";
+    $("status").textContent = isCompact ? "AI connected · keep open" : "AI connected";
+  } else {
+    $("header-right").textContent = `:${DEFAULT_PORT}`;
+    $("status").textContent = LABELS[currentState];
+  }
+}
+
 function setState(state: State, detail = "") {
+  currentState = state;
   toCode({ kind: "state", state });
   $("dot").dataset.state = state;
-  $("status").textContent = LABELS[state];
-  $("detail").textContent = detail;
   $("pairing").hidden = state !== "pairing";
-  $("reconnect").hidden = state !== "replaced";
+  $("offline").hidden = state !== "disconnected" && state !== "replaced";
+  $("banner").hidden = state !== "connected";
+  $("live-badge").hidden = state !== "connected";
+  $("retry-note").hidden = state !== "disconnected";
+  $("last-tile").hidden = state === "pairing";
+  $("count").classList.toggle("is-active", state === "connected");
+  if (state === "replaced") {
+    $("alert-title").textContent = "Connection moved to another file";
+    $("detail").textContent = detail || "Another plugin window took over port 3055.";
+  } else if (state === "disconnected") {
+    $("alert-title").textContent = `No MCP server listening on port ${DEFAULT_PORT}`;
+    $("detail").textContent =
+      detail || "Open Antigravity, Claude, Cursor, or VS Code to start figma-bridge, or run diagnostics:";
+  }
+  updateHeaderRight();
 }
 
 function connect() {
@@ -57,9 +83,9 @@ function connect() {
     if (server.success) {
       const frame = server.data;
       if (frame.type === "pair") {
+        pairingCode = frame.code;
         $("code").textContent = frame.code;
-        $("phrase").textContent = `pair Figma with code ${frame.code}`;
-        setState("pairing", "");
+        setState("pairing");
       } else if (frame.type === "paired") {
         token = frame.token;
         toCode({ kind: "token:set", token });
@@ -77,7 +103,7 @@ function connect() {
       setState("replaced", "Another plugin window took over the connection.");
       return;
     }
-    setState("disconnected", "Open your AI tool: the figma-bridge server starts with it.");
+    setState("disconnected");
     reconnectTimer = window.setTimeout(connect, RECONNECT_MS);
   };
 }
@@ -98,7 +124,7 @@ window.onmessage = (event: MessageEvent<{ pluginMessage?: CodeToUi }>) => {
       break;
     case "last":
       $("last").textContent = message.text;
-      if (message.count !== undefined) $("count").textContent = `${message.count} since start`;
+      if (message.count !== undefined) $("count").textContent = `${message.count} completed`;
       break;
     case "context":
       $("page").textContent = message.page;
@@ -106,7 +132,9 @@ window.onmessage = (event: MessageEvent<{ pluginMessage?: CodeToUi }>) => {
         message.selection === 0 ? "nothing" : `${message.selection} layer${message.selection === 1 ? "" : "s"}`;
       break;
     case "layout":
+      isCompact = message.compact;
       document.body.classList.toggle("compact", message.compact);
+      updateHeaderRight();
       break;
     case "frame":
       if (socket?.readyState === WebSocket.OPEN) for (const part of encodeFrame(message.frame)) socket.send(part);
@@ -114,6 +142,47 @@ window.onmessage = (event: MessageEvent<{ pluginMessage?: CodeToUi }>) => {
   }
 };
 
+function copyText(text: string): boolean {
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  document.body.removeChild(area);
+  return ok;
+}
+
+const copyTimers = new Map<string, number>();
+function flashButton(id: string, label: string, reset: string) {
+  const btn = $(id);
+  window.clearTimeout(copyTimers.get(id));
+  btn.textContent = label;
+  copyTimers.set(
+    id,
+    window.setTimeout(() => {
+      btn.textContent = reset;
+    }, 1500),
+  );
+}
+
+$("code").onclick = () => {
+  if (pairingCode && copyText(pairingCode)) flashButton("copy-code", "Copied!", "Copy code");
+};
+$("copy-code").onclick = () => {
+  if (pairingCode && copyText(pairingCode)) flashButton("copy-code", "Copied!", "Copy code");
+};
+$("copy-prompt").onclick = () => {
+  if (pairingCode && copyText(`pair Figma with code ${pairingCode}`)) {
+    flashButton("copy-prompt", "Copied prompt!", "Copy prompt");
+  }
+};
+$("copy-doctor").onclick = () => {
+  const cmd = $("doctor-cmd").textContent ?? "";
+  if (cmd && copyText(cmd)) flashButton("copy-doctor", "Copied", "Copy");
+};
 $("reconnect").onclick = connect;
 document.querySelector("header")!.onclick = () => toCode({ kind: "toggle" });
 toCode({ kind: "token:get" });

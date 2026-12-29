@@ -43,7 +43,7 @@ npx figma-bridge-mcp setup
 
 The setup command does three things:
 
-- It registers the server in every AI tool it finds: Claude Code, Claude Desktop, Cursor and VS Code.
+- It registers the server in every AI tool it finds: Claude Code, Claude Desktop, Cursor, VS Code, and Antigravity.
 - It unpacks the Figma plugin.
 - It copies the path to the plugin's manifest.
 
@@ -82,6 +82,14 @@ Run `npx figma-bridge-mcp setup --dry-run` to see what setup would change withou
 
 - `--only=claude-code,cursor` registers the server in those clients only.
 - `--no-clients` only unpacks the plugin.
+
+To verify your setup or troubleshoot a connection issue:
+
+```bash
+npx figma-bridge-mcp doctor
+```
+
+It checks Node.js version, plugin files, pairing token, port availability, and which AI clients are configured.
 
 Setup never removes other servers, and it saves a `.bak` copy of every config file it changes.
 

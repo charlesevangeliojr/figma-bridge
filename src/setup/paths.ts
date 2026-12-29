@@ -26,7 +26,7 @@ function appData({ env, home, platform }: Platform, app: string): string {
   return join(env.XDG_CONFIG_HOME ?? join(home, ".config"), app);
 }
 
-export type ClientId = "claude-desktop" | "cursor" | "vscode";
+export type ClientId = "claude-desktop" | "cursor" | "vscode" | "antigravity";
 
 export interface JsonClient {
   id: ClientId;
@@ -46,6 +46,7 @@ export function jsonClients(p: Platform = currentPlatform()): JsonClient[] {
   const claude = appData(p, "Claude");
   const vscode = join(appData(p, "Code"), "User");
   const cursor = join(p.home, ".cursor");
+  const antigravity = join(p.home, ".gemini", "config");
   return [
     {
       id: "claude-desktop",
@@ -63,6 +64,14 @@ export function jsonClients(p: Platform = currentPlatform()): JsonClient[] {
       file: join(vscode, "mcp.json"),
       key: "servers",
       entry: { type: "stdio", ...command },
+    },
+    {
+      id: "antigravity",
+      label: "Antigravity",
+      dir: antigravity,
+      file: join(antigravity, "mcp_config.json"),
+      key: "mcpServers",
+      entry: command,
     },
   ];
 }

@@ -6,7 +6,7 @@ import { mergeServer } from "./merge.js";
 import { jsonClients, pluginDir, SERVER_NAME, type ClientId } from "./paths.js";
 
 type Target = ClientId | "claude-code";
-const TARGETS: Target[] = ["claude-code", "claude-desktop", "cursor", "vscode"];
+const TARGETS: Target[] = ["claude-code", "claude-desktop", "cursor", "vscode", "antigravity"];
 const PLUGIN_FILES = ["manifest.json", "code.js", "ui.html"];
 
 interface Options {
@@ -14,7 +14,12 @@ interface Options {
   targets: Target[];
 }
 
-function parseArgs(argv: string[]): Options {
+function parseArgs(argv: string[]): Options | "help" {
+  if (argv.includes("--help") || argv.includes("-h")) return "help";
+  const unknownFlags = argv.filter((a) => !a.startsWith("--only=") && a !== "--dry-run" && a !== "--no-clients");
+  if (unknownFlags.length) {
+    throw new Error(`unknown option ${unknownFlags.join(", ")}; use --dry-run, --only=<clients>, or --no-clients`);
+  }
   const only = argv.find((a) => a.startsWith("--only="))?.slice("--only=".length);
   let targets = only ? (only.split(",").map((s) => s.trim()) as Target[]) : TARGETS;
   const unknown = targets.filter((t) => !TARGETS.includes(t));
@@ -95,12 +100,26 @@ function copyToClipboard(text: string): boolean {
 
 /** `figma-bridge-mcp setup`: unpack the plugin and register the server in every MCP client found. */
 export async function runSetup(argv: string[]): Promise<number> {
-  let options: Options;
+  let options: Options | "help";
   try {
     options = parseArgs(argv);
   } catch (err) {
     console.error((err as Error).message);
     return 1;
+  }
+  if (options === "help") {
+    console.log(
+      [
+        "Usage: figma-bridge-mcp setup [options]",
+        "",
+        "Options:",
+        "  --dry-run         Show what would change without modifying any files",
+        "  --only=<clients>  Comma-separated: claude-code,claude-desktop,cursor,vscode,antigravity",
+        "  --no-clients      Only unpack the Figma plugin",
+        "  --help, -h        Show this help message",
+      ].join("\n"),
+    );
+    return 0;
   }
   const { dryRun, targets } = options;
   console.log(dryRun ? "figma-bridge setup (dry run, nothing is changed)\n" : "figma-bridge setup\n");

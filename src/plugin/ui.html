@@ -4,41 +4,67 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <style>
-      /* Industrial look: square controls, hairline borders, micro-labels, monospace values. */
       :root {
-        --surface: #f4f4f5;
+        --surface: #f4f5f7;
         --surface-raised: #ffffff;
-        --field: #e4e4e7;
-        --border: #71717a;
-        --border-subtle: #a1a1aa;
-        --text: #18181b;
-        --muted: #71717a;
-        --accent: #1e3a8a;
-        --accent-hover: #1e40af;
+        --field: #eef0f4;
+        --border: #d4d8e1;
+        --border-subtle: #e2e5ec;
+        --text: #111827;
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
         --on-accent: #ffffff;
+        --pair-bg: #eff6ff;
+        --pair-border: #3b82f6;
+        --pair-label: #1d4ed8;
+        --live-bg: #ecfdf5;
+        --live-border: #10b981;
+        --live-text: #065f46;
+        --alert-bg: #fef2f2;
+        --alert-border: #f87171;
+        --alert-title: #b91c1c;
+        --alert-text: #991b1b;
         --success: #16a34a;
         --error: #dc2626;
         --warning: #f59e0b;
         --focus: #3b82f6;
-        --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+        --cmd-text: #1d4ed8;
+        --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
       }
       :root.figma-dark {
-        --surface: #18181b;
-        --surface-raised: #27272a;
-        --field: #3f3f46;
-        --border: #52525b;
-        --border-subtle: #3f3f46;
+        --surface: #161922;
+        --surface-raised: #1e222e;
+        --field: #0f131c;
+        --border: #334155;
+        --border-subtle: #2a303e;
         --text: #f4f4f5;
-        --muted: #a1a1aa;
-        --accent: #3b82f6;
-        --accent-hover: #60a5fa;
-        --on-accent: #09090b;
+        --muted: #9ca3af;
+        --accent: #2563eb;
+        --accent-hover: #3b82f6;
+        --on-accent: #ffffff;
+        --pair-bg: #1e2433;
+        --pair-border: #3b82f6;
+        --pair-label: #93c5fd;
+        --live-bg: #0f291a;
+        --live-border: #166534;
+        --live-text: #bbf7d0;
+        --alert-bg: #2a1619;
+        --alert-border: #7f1d1d;
+        --alert-title: #fca5a5;
+        --alert-text: #fecaca;
+        --success: #22c55e;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --cmd-text: #93c5fd;
       }
       * {
         box-sizing: border-box;
       }
+      html,
       body {
         margin: 0;
+        overflow-x: hidden;
         font:
           12px/1.4 Inter,
           system-ui,
@@ -50,55 +76,33 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 12px;
+        height: 42px;
+        padding: 0 14px;
         border-bottom: 1px solid var(--border-subtle);
         background: var(--surface-raised);
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
       }
       body.compact header {
-        height: 40px;
         border-bottom: 0;
       }
       body.compact main {
         display: none;
       }
-      header {
-        cursor: pointer;
-        user-select: none;
-      }
-      header,
-      .status {
-        white-space: nowrap;
-      }
-      body:not(.compact) .toggle {
-        visibility: hidden;
-      }
-      .hint {
-        margin: 0 0 12px;
-        padding: 8px;
-        border: 1px solid var(--border-subtle);
-        color: var(--text);
-      }
-      main {
-        padding: 12px;
-      }
-      .label {
-        font-size: 10px;
-        font-weight: 500;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
       .status {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
         font-weight: 600;
+        white-space: nowrap;
       }
       .dot {
         width: 8px;
         height: 8px;
         border-radius: 50%;
         background: var(--muted);
+        flex-shrink: 0;
       }
       .dot[data-state="connected"] {
         background: var(--success);
@@ -107,64 +111,70 @@
       .dot[data-state="pairing"] {
         background: var(--warning);
       }
-      .dot[data-state="disconnected"] {
+      .dot[data-state="disconnected"],
+      .dot[data-state="replaced"] {
         background: var(--error);
       }
-      html,
-      body {
-        overflow-x: hidden;
-      }
-      dl {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 10px 12px;
-        margin: 0 0 12px;
-      }
-      dl > div {
-        min-width: 0;
-      }
-      dl > .wide {
-        grid-column: 1 / -1;
-      }
-      .server {
-        margin-top: 8px;
-        text-transform: none;
-        letter-spacing: 0;
-      }
-      dd {
-        margin: 2px 0 0;
-        font: 12px var(--mono);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .detail {
-        min-height: 17px;
-        margin-bottom: 12px;
+      .header-right {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
         color: var(--muted);
       }
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px;
+      }
+      .label {
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: var(--surface-raised);
+      }
+      .card-pairing {
+        background: var(--pair-bg);
+        border-color: var(--pair-border);
+      }
+      .card-pairing .label {
+        color: var(--pair-label);
+      }
       .code {
-        margin: 4px 0 8px;
-        padding: 8px 0;
+        padding: 10px 12px;
         border: 1px solid var(--border);
+        border-radius: 6px;
         background: var(--field);
+        color: var(--text);
         font: 700 22px var(--mono);
         letter-spacing: 0.08em;
         text-align: center;
         user-select: all;
+        cursor: pointer;
       }
-      .phrase {
-        font-family: var(--mono);
-        color: var(--text);
+      .code:hover {
+        border-color: var(--accent);
       }
-      [hidden] {
-        display: none !important;
+      .btn-row {
+        display: flex;
+        gap: 8px;
       }
       button {
-        height: 28px;
-        padding: 0 14px;
-        border: 1px solid var(--accent);
-        border-radius: 0;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid transparent;
+        border-radius: 6px;
         background: var(--accent);
         color: var(--on-accent);
         font:
@@ -180,47 +190,209 @@
         outline: 2px solid var(--focus);
         outline-offset: 1px;
       }
+      .btn-full {
+        flex: 1;
+        width: 100%;
+      }
+      .btn-secondary {
+        border-color: var(--border);
+        background: var(--surface-raised);
+        color: var(--text);
+        font-weight: 500;
+      }
+      .btn-secondary:hover {
+        background: var(--field);
+      }
+      .card-hint {
+        margin: 0;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .card-alert {
+        background: var(--alert-bg);
+        border-color: var(--alert-border);
+        gap: 4px;
+      }
+      .alert-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--alert-title);
+      }
+      .alert-desc {
+        margin: 0;
+        font-size: 11px;
+        color: var(--alert-text);
+      }
+      .cmd-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .cmd-box code {
+        font: 11px var(--mono);
+        color: var(--cmd-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cmd-copy {
+        height: 22px;
+        padding: 0 6px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .cmd-copy:hover {
+        background: transparent;
+        color: var(--text);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+      }
+      .tile {
+        min-width: 0;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: var(--surface-raised);
+        border: 1px solid var(--border-subtle);
+      }
+      .tile-wide {
+        grid-column: 1 / -1;
+      }
+      .tile-val {
+        margin-top: 2px;
+        font-size: 12px;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tile-mono {
+        font: 11px var(--mono);
+      }
+      .tile-val.is-active {
+        color: var(--success);
+        font-weight: 600;
+      }
+      .banner {
+        margin: 0;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid var(--live-border);
+        background: var(--live-bg);
+        color: var(--live-text);
+        font-size: 11px;
+      }
+      .detail {
+        margin: 0;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-weight: 600;
+        color: var(--success);
+      }
+      .live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--success);
+      }
+      #offline {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      [hidden] {
+        display: none !important;
+      }
     </style>
   </head>
   <body>
     <header title="Click to show or hide details">
       <span class="status"><span class="dot" id="dot"></span><span id="status">Connecting…</span></span>
-      <span class="label toggle">details</span>
+      <span class="header-right" id="header-right">:3055</span>
     </header>
     <main>
-      <dl>
-        <div>
-          <dt class="label">File</dt>
-          <dd id="file">–</dd>
+      <section class="card card-pairing" id="pairing" hidden>
+        <div class="label">Pairing code · click to copy</div>
+        <div class="code" id="code" title="Click to copy pairing code"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-full" id="copy-prompt">Copy prompt</button>
+          <button type="button" class="btn-secondary" id="copy-code">Copy code</button>
         </div>
-        <div>
-          <dt class="label">Page</dt>
-          <dd id="page">–</dd>
-        </div>
-        <div>
-          <dt class="label">Selection</dt>
-          <dd id="selection">–</dd>
-        </div>
-        <div>
-          <dt class="label">AI actions</dt>
-          <dd id="count">0 since start</dd>
-        </div>
-        <div class="wide">
-          <dt class="label">Last action</dt>
-          <dd id="last">–</dd>
-        </div>
-      </dl>
-      <div class="detail" id="detail"></div>
-      <p class="hint" id="hint">
-        Keep this window open: closing it disconnects your AI. Drag it aside, or click the bar to fold it.
-      </p>
-      <section id="pairing" hidden>
-        <div class="label">Pairing code</div>
-        <div class="code" id="code"></div>
-        <div class="detail">Tell your AI agent: <span class="phrase" id="phrase"></span></div>
+        <p class="card-hint">Send in Antigravity, Claude, Cursor, or VS Code.</p>
       </section>
-      <button id="reconnect" hidden>Reconnect</button>
-      <div class="label server">Server ws://localhost:3055</div>
+
+      <section id="offline" hidden>
+        <div class="card card-alert">
+          <div class="alert-title" id="alert-title">No MCP server listening on port 3055</div>
+          <p class="alert-desc" id="detail">
+            Open Antigravity, Claude, Cursor, or VS Code to start figma-bridge, or run diagnostics:
+          </p>
+        </div>
+        <div class="cmd-box">
+          <code id="doctor-cmd">npx figma-bridge-mcp doctor</code>
+          <button type="button" class="cmd-copy" id="copy-doctor">Copy</button>
+        </div>
+        <button type="button" class="btn-full" id="reconnect">Retry connection</button>
+      </section>
+
+      <section class="grid">
+        <div class="tile">
+          <div class="label">File</div>
+          <div class="tile-val" id="file">–</div>
+        </div>
+        <div class="tile">
+          <div class="label">Page</div>
+          <div class="tile-val" id="page">–</div>
+        </div>
+        <div class="tile">
+          <div class="label">Selection</div>
+          <div class="tile-val" id="selection">–</div>
+        </div>
+        <div class="tile">
+          <div class="label">AI actions</div>
+          <div class="tile-val" id="count">0 since start</div>
+        </div>
+        <div class="tile tile-wide" id="last-tile">
+          <div class="label">Last action</div>
+          <div class="tile-val tile-mono" id="last">–</div>
+        </div>
+      </section>
+
+      <p class="banner" id="banner" hidden>
+        Keep this window open while working with your AI. Click the top bar to fold it into a strip.
+      </p>
+
+      <footer class="footer">
+        <span id="server-url">ws://127.0.0.1:3055</span>
+        <span class="live-badge" id="live-badge" hidden><span class="live-dot"></span>LIVE</span>
+        <span id="retry-note" hidden>Auto-retrying every 2s</span>
+      </footer>
     </main>
   </body>
 </html>
